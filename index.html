@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+});
+}
+
+
+function draw(data){
+turnText.innerText = data.turn===player ? "התור שלך" : "התור של היריב";
+
+
+grid.innerHTML="";
+
+
+for(let i=0;i<18;i++){
+const cell=document.createElement("div");
+cell.className="cell";
+
+
+if(data.used.includes(i)){
+cell.classList.add("used");
+}
+
+
+cell.onclick=()=>move(i,data);
+
+
+grid.appendChild(cell);
+}
+}
+
+
+async function move(i,data){
+if(data.turn!==player)return;
+if(data.used.includes(i))return;
+
+
+const newUsed=[...data.used,i];
+
+
+let hearts=data.hearts;
+
+
+if(Math.random()<0.3){
+hearts[player]--;
+}
+
+
+let winner=0;
+if(hearts[1]<=0)winner=2;
+if(hearts[2]<=0)winner=1;
+
+
+await update(ref(db,"games/"+code),{
+used:newUsed,
+hearts,
+turn: player===1?2:1,
+winner
+});
+}
+
+
+function showWin(w){
+winScreen.classList.remove("hidden");
+winText.innerText = w===player ? "ניצחת!" : "הפסדת";
+}
+
+
+window.backHome=function(){
+location.reload();
+}
+
+
+</script>
+</body>
+</html>
